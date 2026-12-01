@@ -100,7 +100,14 @@ def read_sequences(path):
     return seq,extra
 
 def load_model(root):
-    seq,z=read_sequences(Path(root)/'results'/'reference_model.npz')
+    root=Path(root)
+    candidates=(root/'results'/'reference_model.npz',root/'reference_model.npz')
+    model_path=next((path for path in candidates if path.is_file()),None)
+    if model_path is None:
+        raise FileNotFoundError(
+            'reference_model.npz belum ditemukan. Unggah file model ke folder '
+            'results/ atau langsung sejajar dengan app.py.')
+    seq,z=read_sequences(model_path)
     return seq,z
 
 def predict_audio(source, root):
