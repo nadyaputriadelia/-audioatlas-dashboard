@@ -10,7 +10,9 @@ from analysis_core import preprocess, mfcc, dtw_alignment, dtw_score, load_model
 from download_data import BASE
 
 ROOT=Path(__file__).resolve().parent
-OUT=ROOT/'results'
+# Accept both an extracted results/ folder and browser uploads flattened at root.
+OUT=next((folder for folder in (ROOT/'results',ROOT)
+          if (folder/'summary.json').is_file()),ROOT/'results')
 st.set_page_config(page_title='AudioAtlas · Hear the pattern',page_icon='🎧',layout='wide')
 st.html(r'''<style>
 :root{--pink:#d83f87;--plum:#2a1b3d;--violet:#44318d;--coral:#e98074;--sage:#a4b3b6;--cream:#fbf3f6;--lavender:#b6a0d2;--ink:#170e24;--mx:0;--my:0;color-scheme:dark}
@@ -123,7 +125,8 @@ def tag(t): st.markdown(f'<div class="section-tag">{t}</div>',unsafe_allow_html=
 def note(t): st.markdown(f'<div class="note">{t}</div>',unsafe_allow_html=True)
 
 if not (OUT/'summary.json').exists():
-    st.error('Hasil analisis belum ditemukan. Ekstrak seluruh ZIP, atau jalankan python run_analysis.py terlebih dahulu.')
+    st.error('File summary.json belum ditemukan. Letakkan hasil analisis di folder results/ yang sejajar dengan app.py, atau langsung sejajar dengan app.py. Kedua susunan didukung.')
+    st.info('Gunakan hasil yang sudah tersedia dalam paket. Tidak perlu menjalankan ulang analisis untuk membuka dashboard.')
     st.stop()
 S,M,P=load_results()
 st.html(r'''<div class="motion-scene"><header class="site-header">
